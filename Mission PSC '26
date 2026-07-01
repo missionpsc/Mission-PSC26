@@ -1,0 +1,606 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educational Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .tab-active { border-bottom: 2px solid #3b82f6; color: #3b82f6; font-weight: 600; }
+        .hidden-panel { display: none; }
+    </style>
+</head>
+<body>
+
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 px-4 py-3 flex justify-between items-center shadow-sm">
+        <div class="flex items-center space-x-4">
+            <button class="text-gray-600 hover:text-gray-900">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+            <span class="bg-purple-100 text-purple-700 font-medium px-4 py-1.5 rounded-full text-sm shadow-inner border border-purple-200">STUDENT</span>
+        </div>
+        
+        <div id="facultyControlBox" class="bg-amber-50 border border-amber-200 rounded-lg p-2 flex items-center space-x-3 shadow-sm">
+            <span id="roleBadge" class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-200/60 px-2 py-1 rounded">Viewer Mode</span>
+            <button id="authBtn" onclick="toggleAuthModal()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-1.5 rounded transition">Faculty Login</button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        
+        <div class="bg-white rounded-2xl border border-gray-200 p-6 mb-8 shadow-sm">
+            <h1 class="text-2xl font-bold text-gray-800 tracking-tight">MISSION PSC</h1>
+            <h2 class="text-lg font-medium text-gray-600">MES Mampad College</h2>
+            <h3 class="text-md font-semibold text-indigo-600 mb-3">Department of History</h3>
+            <p id="introNoteText" class="text-gray-500 text-sm leading-relaxed border-t pt-3">Welcome to the Department of History portal. Access your lessons, track your profile metrics, review real-time updates, and participate in scheduled quizzes and examinations below.</p>
+            <div id="editIntroBtnContainer" class="hidden-panel mt-3">
+                <button onclick="editIntroNote()" class="text-xs bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1 rounded hover:bg-blue-100">Edit Intro Note</button>
+            </div>
+        </div>
+
+        <div class="border-b border-gray-200 mb-6 flex space-x-8 overflow-x-auto">
+            <button onclick="switchTab('lessons')" id="tab-lessons" class="tab-active pb-3 text-sm font-medium transition whitespace-nowrap">Lessons</button>
+            <button onclick="switchTab('quizzes')" id="tab-quizzes" class="pb-3 text-sm text-gray-500 hover:text-gray-700 font-medium transition whitespace-nowrap">Quizzes</button>
+            <button onclick="switchTab('exams')" id="tab-exams" class="pb-3 text-sm text-gray-500 hover:text-gray-700 font-medium transition whitespace-nowrap">Exams</button>
+            <button onclick="switchTab('attendance')" id="tab-attendance" class="pb-3 text-sm text-gray-500 hover:text-gray-700 font-medium transition whitespace-nowrap">Attendance</button>
+            <button onclick="switchTab('profile')" id="tab-profile" class="pb-3 text-sm text-gray-500 hover:text-gray-700 font-medium transition whitespace-nowrap">Student Profile</button>
+            <button onclick="switchTab('about')" id="tab-about" class="pb-3 text-sm text-gray-500 hover:text-gray-700 font-medium transition whitespace-nowrap">About & Notifications</button>
+        </div>
+
+        <section id="panel-lessons" class="space-y-4">
+            <div class="flex justify-between items-center mb-2">
+                <h3 class="text-lg font-semibold text-gray-800">Available Learning Materials</h3>
+                <button onclick="openLessonModal()" class="editor-action hidden-panel bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-2 rounded-lg transition">+ Add New Lesson</button>
+            </div>
+            <div id="lessonsContainer" class="space-y-4"></div>
+        </section>
+
+        <section id="panel-quizzes" class="hidden-panel space-y-4">
+            <div class="flex justify-between items-center mb-2">
+                <h3 class="text-lg font-semibold text-gray-800">Active Classroom Quizzes</h3>
+                <button onclick="openQuizModal('quiz')" class="editor-action hidden-panel bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-2 rounded-lg transition">+ Create Quiz (WhatsApp Style)</button>
+            </div>
+            <div id="quizzesContainer" class="space-y-4"></div>
+        </section>
+
+        <section id="panel-exams" class="hidden-panel space-y-4">
+            <div class="flex justify-between items-center mb-2">
+                <h3 class="text-lg font-semibold text-gray-800">Formal Evaluations & Exams</h3>
+                <button onclick="openQuizModal('exam')" class="editor-action hidden-panel bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-2 rounded-lg transition">+ Schedule New Exam</button>
+            </div>
+            <div id="examsContainer" class="space-y-4"></div>
+        </section>
+
+        <section id="panel-attendance" class="hidden-panel space-y-4">
+            <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Classroom Roll Call</h3>
+                    <button onclick="addAttendanceRow()" class="editor-action hidden-panel bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3 py-2 rounded-lg transition">+ Add Student Name</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                <th class="p-3">Student Name</th>
+                                <th class="p-3 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody" class="divide-y divide-gray-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="panel-profile" class="hidden-panel space-y-4">
+            <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Your Performance Tracker</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <span class="text-xs font-semibold text-gray-400 uppercase">Lessons Completed</span>
+                        <p id="profileLessonsCount" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <span class="text-xs font-semibold text-gray-400 uppercase">Assessments Attempted</span>
+                        <p id="profileAssessmentsCount" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+                    </div>
+                </div>
+                <h4 class="text-sm font-semibold text-gray-700 mt-6 mb-2">Detailed Grade Sheet</h4>
+                <div id="gradeLog" class="text-sm text-gray-500 space-y-2 border-t pt-3">No evaluations taken yet.</div>
+            </div>
+        </section>
+
+        <section id="panel-about" class="hidden-panel space-y-6">
+            <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Public Live Notifications</h3>
+                    <button onclick="addNotification()" class="editor-action hidden-panel bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-1.5 rounded transition">+ New Broadcast</button>
+                </div>
+                <div id="notificationContainer" class="space-y-3"></div>
+            </div>
+            
+            <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Public Details</h3>
+                    <button onclick="editAboutDetails()" class="editor-action hidden-panel bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-1.5 rounded transition">Edit Info</button>
+                </div>
+                <p id="aboutDetailsText" class="text-sm text-gray-600 leading-relaxed">This secure environment is dedicated to academic delivery. Registered viewers can download curriculum components, inspect continuous alerts, and complete dynamic assessments generated explicitly by authenticated faculty members.</p>
+            </div>
+        </section>
+    </main>
+
+    <div id="authModal" class="fixed inset-0 bg-black/50 hidden-panel items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-gray-100">
+            <h3 id="authModalTitle" class="text-lg font-bold text-gray-800 mb-4">Faculty Authentication</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 uppercase mb-1">Passkey Key</label>
+                    <input type="password" id="facultyPasswordInput" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="••••••••">
+                </div>
+                <div id="changePassFields" class="hidden-panel border-t pt-3 space-y-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 uppercase mb-1">New Passkey Key</label>
+                        <input type="password" id="newPasswordInput" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+                <div class="flex space-x-3 pt-2">
+                    <button onclick="toggleAuthModal()" class="w-1/2 border border-gray-300 rounded-lg py-2 text-sm text-gray-600 hover:bg-gray-50 transition">Cancel</button>
+                    <button id="authSubmitBtn" onclick="processAuth()" class="w-1/2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2 text-sm font-medium transition">Verify</button>
+                </div>
+                <button id="changePassToggleBtn" onclick="showChangePasswordFields()" class="hidden-panel w-full text-center text-xs text-indigo-600 hover:underline mt-2">Change Account Password</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="lessonModal" class="fixed inset-0 bg-black/50 hidden-panel items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Add Course Document Card</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 uppercase mb-1">Course Title</label>
+                    <input type="text" id="lessonTitle" class="w-full border border-gray-300 rounded-lg p-2 text-sm outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 uppercase mb-1">Description / Scope</label>
+                    <textarea id="lessonDesc" class="w-full border border-gray-300 rounded-lg p-2 text-sm outline-none focus:border-blue-500 h-20"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 uppercase mb-1">PDF File URL</label>
+                        <input type="text" id="lessonPdf" class="w-full border border-gray-300 rounded-lg p-2 text-sm outline-none focus:border-blue-500" placeholder="https://...">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 uppercase mb-1">PPT File URL</label>
+                        <input type="text" id="lessonPpt" class="w-full border border-gray-300 rounded-lg p-2 text-sm outline-none focus:border-blue-500" placeholder="https://...">
+                    </div>
+                </div>
+                <div class="flex space-x-3 pt-2">
+                    <button onclick="closeLessonModal()" class="w-1/2 border border-gray-300 rounded-lg py-2 text-sm text-gray-600 hover:bg-gray-50">Cancel</button>
+                    <button onclick="saveLesson()" class="w-1/2 bg-blue-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-blue-700">Publish Material</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="quizModal" class="fixed inset-0 bg-black/50 hidden-panel items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl overflow-y-auto max-h-[90vh]">
+            <h3 id="quizModalTitle" class="text-lg font-bold text-gray-800 mb-3">Create Evaluation</h3>
+            <div class="space-y-3">
+                <input type="hidden" id="quizModalType">
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 uppercase mb-1">Assessment Topic Question</label>
+                    <input type="text" id="quizQuestion" class="w-full border border-gray-300 rounded-lg p-2 text-sm outline-none focus:border-blue-500">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-medium text-gray-500 uppercase">Answer Selections</label>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs font-bold text-gray-400">A</span>
+                        <input type="text" id="optA" class="w-full border border-gray-300 rounded-lg p-1.5 text-sm outline-none">
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs font-bold text-gray-400">B</span>
+                        <input type="text" id="optB" class="w-full border border-gray-300 rounded-lg p-1.5 text-sm outline-none">
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs font-bold text-gray-400">C</span>
+                        <input type="text" id="optC" class="w-full border border-gray-300 rounded-lg p-1.5 text-sm outline-none">
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs font-bold text-gray-400">D</span>
+                        <input type="text" id="optD" class="w-full border border-gray-300 rounded-lg p-1.5 text-sm outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 uppercase mb-1">Designate Correct Key</label>
+                    <select id="correctOption" class="w-full border border-gray-300 rounded-lg p-2 text-sm bg-white outline-none">
+                        <option value="A">Option A</option>
+                        <option value="B">Option B</option>
+                        <option value="C">Option C</option>
+                        <option value="D">Option D</option>
+                    </select>
+                </div>
+                <div class="flex space-x-3 pt-2">
+                    <button onclick="closeQuizModal()" class="w-1/2 border border-gray-300 rounded-lg py-2 text-sm text-gray-600 hover:bg-gray-50">Cancel</button>
+                    <button onclick="saveQuiz()" class="w-1/2 bg-blue-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-blue-700">Deploy Unit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CLIENT STATE MANAGEMENT
+        let isEditor = false;
+        let systemHash = "faculty123"; // Default initial Faculty Password
+        
+        let database = {
+            lessons: [],
+            quizzes: [],
+            exams: [],
+            attendance: [],
+            notifications: [],
+            completedLessons: [],
+            grades: []
+        };
+
+        // Initialize state from local cache if present
+        if(localStorage.getItem("edu_db")) {
+            database = JSON.parse(localStorage.getItem("edu_db"));
+        }
+        if(localStorage.getItem("edu_hash")) {
+            systemHash = localStorage.getItem("edu_hash");
+        }
+
+        function syncRegistry() {
+            localStorage.setItem("edu_db", JSON.stringify(database));
+            localStorage.setItem("edu_hash", systemHash);
+            renderAll();
+        }
+
+        // NAVIGATION TABS CONTROL
+        function switchTab(targetPanel) {
+            ['lessons', 'quizzes', 'exams', 'attendance', 'profile', 'about'].forEach(panel => {
+                const element = document.getElementById(`panel-${panel}`);
+                const tabBtn = document.getElementById(`tab-${panel}`);
+                if (panel === targetPanel) {
+                    element.classList.remove('hidden-panel');
+                    tabBtn.className = "tab-active pb-3 text-sm font-medium transition whitespace-nowrap";
+                } else {
+                    element.classList.add('hidden-panel');
+                    tabBtn.className = "pb-3 text-sm text-gray-500 hover:text-gray-700 font-medium transition whitespace-nowrap";
+                }
+            });
+        }
+
+        // AUTHENTICATION PROTOCOL LAYER
+        function toggleAuthModal() {
+            const modal = document.getElementById('authModal');
+            if(isEditor) {
+                // Logout flow
+                isEditor = false;
+                document.getElementById('roleBadge').innerText = "Viewer Mode";
+                document.getElementById('roleBadge').className = "text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-200/60 px-2 py-1 rounded";
+                document.getElementById('authBtn').innerText = "Faculty Login";
+                document.getElementById('changePassToggleBtn').classList.add('hidden-panel');
+                hideEditorPanels();
+                syncRegistry();
+            } else {
+                // Open login window
+                modal.classList.remove('hidden-panel');
+                modal.classList.add('flex');
+                document.getElementById('authModalTitle').innerText = "Faculty Authentication";
+                document.getElementById('changePassFields').classList.add('hidden-panel');
+                document.getElementById('authSubmitBtn').setAttribute('onclick', 'processAuth()');
+            }
+        }
+
+        function processAuth() {
+            const val = document.getElementById('facultyPasswordInput').value;
+            if(val === systemHash) {
+                isEditor = true;
+                document.getElementById('roleBadge').innerText = "Faculty Editor";
+                document.getElementById('roleBadge').className = "text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-200 px-2 py-1 rounded";
+                document.getElementById('authBtn').innerText = "Disconnect";
+                document.getElementById('facultyPasswordInput').value = "";
+                document.getElementById('authModal').classList.add('hidden-panel');
+                document.getElementById('authModal').classList.remove('flex');
+                showEditorPanels();
+                renderAll();
+            } else {
+                alert("Invalid verification protocol signature.");
+            }
+        }
+
+        function showChangePasswordFields() {
+            document.getElementById('authModalTitle').innerText = "Update System Credentials";
+            document.getElementById('changePassFields').classList.remove('hidden-panel');
+            document.getElementById('authSubmitBtn').setAttribute('onclick', 'processPasswordChange()');
+        }
+
+        function processPasswordChange() {
+            const oldP = document.getElementById('facultyPasswordInput').value;
+            const newP = document.getElementById('newPasswordInput').value;
+            if(oldP === systemHash && newP.trim() !== "") {
+                systemHash = newP;
+                alert("Passkey successfully rotated.");
+                document.getElementById('facultyPasswordInput').value = "";
+                document.getElementById('newPasswordInput').value = "";
+                toggleAuthModal();
+            } else {
+                alert("Core identity validation verification failure.");
+            }
+        }
+
+        function showEditorPanels() {
+            document.querySelectorAll('.editor-action').forEach(el => el.classList.remove('hidden-panel'));
+            document.getElementById('editIntroBtnContainer').classList.remove('hidden-panel');
+            document.getElementById('changePassToggleBtn').classList.remove('hidden-panel');
+        }
+
+        function hideEditorPanels() {
+            document.querySelectorAll('.editor-action').forEach(el => el.classList.add('hidden-panel'));
+            document.getElementById('editIntroBtnContainer').classList.add('hidden-panel');
+        }
+
+        // INTRO CONTENT & ACCORDION SYSTEM UTILITIES
+        function editIntroNote() {
+            const updated = prompt("Modify Home Summary:", document.getElementById('introNoteText').innerText);
+            if(updated !== null) {
+                document.getElementById('introNoteText').innerText = updated;
+            }
+        }
+
+        function editAboutDetails() {
+            const updated = prompt("Modify Public Profile Scope:", document.getElementById('aboutDetailsText').innerText);
+            if(updated !== null) {
+                document.getElementById('aboutDetailsText').innerText = updated;
+            }
+        }
+
+        // VIEW AND DATA RENDER LAYERS
+        function renderAll() {
+            renderLessons();
+            renderQuizzesAndExams('quiz', 'quizzesContainer');
+            renderQuizzesAndExams('exam', 'examsContainer');
+            renderAttendance();
+            renderNotifications();
+            renderProfile();
+        }
+
+        // LESSON ELEMENT INJECTION 
+        function openLessonModal() { document.getElementById('lessonModal').classList.replace('hidden-panel', 'flex'); }
+        function closeLessonModal() { document.getElementById('lessonModal').classList.replace('flex', 'hidden-panel'); }
+        
+        function saveLesson() {
+            const item = {
+                id: Date.now(),
+                title: document.getElementById('lessonTitle').value || 'Untitled Course Guide',
+                desc: document.getElementById('lessonDesc').value || 'No summary parameters provided.',
+                pdf: document.getElementById('lessonPdf').value,
+                ppt: document.getElementById('lessonPpt').value
+            };
+            database.lessons.push(item);
+            closeLessonModal();
+            // Reset input references
+            ['lessonTitle', 'lessonDesc', 'lessonPdf', 'lessonPpt'].forEach(id => document.getElementById(id).value = "");
+            syncRegistry();
+        }
+
+        function deleteLesson(id) {
+            database.lessons = database.lessons.filter(x => x.id !== id);
+            syncRegistry();
+        }
+
+        function toggleLessonProgress(id) {
+            if(database.completedLessons.includes(id)) {
+                database.completedLessons = database.completedLessons.filter(x => x !== id);
+            } else {
+                database.completedLessons.push(id);
+            }
+            syncRegistry();
+        }
+
+        function renderLessons() {
+            const container = document.getElementById('lessonsContainer');
+            container.innerHTML = database.lessons.length === 0 ? `<p class="text-xs text-gray-400 italic bg-white p-4 rounded-xl border border-dashed">No core course files uploaded to server directory.</p>` : '';
+            database.lessons.forEach(l => {
+                const checked = database.completedLessons.includes(l.id) ? 'checked' : '';
+                container.innerHTML += `
+                    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm relative hover:border-gray-300 transition">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-gray-800 text-md">${l.title}</h4>
+                                <p class="text-xs text-gray-500 mt-1">${l.desc}</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <label class="text-xs text-gray-400 flex items-center space-x-1 cursor-pointer">
+                                    <input type="checkbox" ${checked} onchange="toggleLessonProgress(${l.id})" class="rounded text-blue-600 focus:ring-0">
+                                    <span>Done</span>
+                                </label>
+                                ${isEditor ? `<button onclick="deleteLesson(${l.id})" class="text-red-500 hover:text-red-700 font-bold text-xs pl-2">Delete</button>` : ''}
+                            </div>
+                        </div>
+                        <div class="mt-4 flex space-x-3">
+                            ${l.pdf ? `<a href="${l.pdf}" target="_blank" class="bg-red-50 text-red-700 text-xs px-3 py-1.5 rounded-md border border-red-200 hover:bg-red-100 font-medium flex items-center space-x-1"><span>📄</span><span>PDF Resource</span></a>` : ''}
+                            ${l.ppt ? `<a href="${l.ppt}" target="_blank" class="bg-orange-50 text-orange-700 text-xs px-3 py-1.5 rounded-md border border-orange-200 hover:bg-orange-100 font-medium flex items-center space-x-1"><span>📊</span><span>PPT Slide Deck</span></a>` : ''}
+                        </div>
+                    </div>`;
+            });
+        }
+
+        // MULTIPLE CHOICE ASSESSMENT ENGINE (WhatsApp Poll System Mechanics)
+        function openQuizModal(type) {
+            document.getElementById('quizModalType').value = type;
+            document.getElementById('quizModalTitle').innerText = type === 'quiz' ? 'Construct Dynamic Micro-Quiz' : 'Format Terminal Examination';
+            document.getElementById('quizModal').classList.replace('hidden-panel', 'flex');
+        }
+        function closeQuizModal() { document.getElementById('quizModal').classList.replace('flex', 'hidden-panel'); }
+
+        function saveQuiz() {
+            const type = document.getElementById('quizModalType').value;
+            const targetPool = type === 'quiz' ? database.quizzes : database.exams;
+            const item = {
+                id: Date.now(),
+                question: document.getElementById('quizQuestion').value || 'Generic Validation Parameter',
+                options: {
+                    A: document.getElementById('optA').value || 'Selection Alpha',
+                    B: document.getElementById('optB').value || 'Selection Beta',
+                    C: document.getElementById('optC').value || 'Selection Gamma',
+                    D: document.getElementById('optD').value || 'Selection Delta'
+                },
+                answer: document.getElementById('correctOption').value
+            };
+            targetPool.push(item);
+            closeQuizModal();
+            ['quizQuestion', 'optA', 'optB', 'optC', 'optD'].forEach(id => document.getElementById(id).value = "");
+            syncRegistry();
+        }
+
+        function deleteAssessment(type, id) {
+            if(type === 'quiz') database.quizzes = database.quizzes.filter(x => x.id !== id);
+            else database.exams = database.exams.filter(x => x.id !== id);
+            syncRegistry();
+        }
+
+        function evaluateSubmission(type, id, selectedOpt) {
+            const pool = type === 'quiz' ? database.quizzes : database.exams;
+            const challenge = pool.find(x => x.id === id);
+            const isCorrect = challenge.answer === selectedOpt;
+            const gradeMark = isCorrect ? "A (100%)" : "F (0%)";
+
+            // Push result to running log
+            database.grades.push({
+                title: challenge.question,
+                selected: selectedOpt,
+                correct: challenge.answer,
+                score: gradeMark
+            });
+
+            // Re-render item display natively
+            document.getElementById(`eval-ctrl-${id}`).innerHTML = `
+                <div class="p-3 rounded-lg text-xs font-semibold ${isCorrect ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}">
+                    Submission Analyzed. Your Answer: (${selectedOpt}). Correct Answer: (${challenge.answer}) — Mark Earned: ${gradeMark}
+                </div>`;
+            
+            // Sync with profile stats counter updates
+            document.getElementById('profileAssessmentsCount').innerText = database.grades.length;
+            localStorage.setItem("edu_db", JSON.stringify(database));
+            renderProfile();
+        }
+
+        function renderQuizzesAndExams(type, targetContainerId) {
+            const container = document.getElementById(targetContainerId);
+            const pool = type === 'quiz' ? database.quizzes : database.exams;
+            container.innerHTML = pool.length === 0 ? `<p class="text-xs text-gray-400 italic bg-white p-4 rounded-xl border border-dashed">No testing instances active in this portal node.</p>` : '';
+            
+            pool.forEach(q => {
+                container.innerHTML += `
+                    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm space-y-3">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-bold text-indigo-500 uppercase tracking-widest">${type} Matrix Unit</span>
+                            ${isEditor ? `<button onclick="deleteAssessment('${type}', ${q.id})" class="text-red-500 hover:text-red-700 text-xs font-semibold">Purge</button>` : ''}
+                        </div>
+                        <h4 class="text-sm font-semibold text-gray-800">${q.question}</h4>
+                        <div id="eval-ctrl-${q.id}" class="grid grid-cols-1 md:grid-cols-2 gap-2 pt-2">
+                            <button onclick="evaluateSubmission('${type}', ${q.id}, 'A')" class="text-left text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-gray-700 font-medium transition flex items-center space-x-2">
+                                <span class="bg-white px-1.5 py-0.5 rounded border text-gray-400 text-[10px]">A</span><span>${q.options.A}</span>
+                            </button>
+                            <button onclick="evaluateSubmission('${type}', ${q.id}, 'B')" class="text-left text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-gray-700 font-medium transition flex items-center space-x-2">
+                                <span class="bg-white px-1.5 py-0.5 rounded border text-gray-400 text-[10px]">B</span><span>${q.options.B}</span>
+                            </button>
+                            <button onclick="evaluateSubmission('${type}', ${q.id}, 'C')" class="text-left text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-gray-700 font-medium transition flex items-center space-x-2">
+                                <span class="bg-white px-1.5 py-0.5 rounded border text-gray-400 text-[10px]">C</span><span>${q.options.C}</span>
+                            </button>
+                            <button onclick="evaluateSubmission('${type}', ${q.id}, 'D')" class="text-left text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-gray-700 font-medium transition flex items-center space-x-2">
+                                <span class="bg-white px-1.5 py-0.5 rounded border text-gray-400 text-[10px]">D</span><span>${q.options.D}</span>
+                            </button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        // CLASSROOM ROLL CALL ATTENDANCE ARCHITECTURE
+        function addAttendanceRow() {
+            const name = prompt("Enter complete name parameters for the student row item:");
+            if(name && name.trim() !== "") {
+                database.attendance.push({ id: Date.now(), name: name, present: true });
+                syncRegistry();
+            }
+        }
+
+        function toggleAttendance(id) {
+            const row = database.attendance.find(x => x.id === id);
+            if(row) {
+                row.present = !row.present;
+                syncRegistry();
+            }
+        }
+
+        function renderAttendance() {
+            const body = document.getElementById('attendanceTableBody');
+            body.innerHTML = database.attendance.length === 0 ? `<tr><td colspan="2" class="p-4 text-xs text-center text-gray-400 italic">No students currently registered inside classroom.</td></tr>` : '';
+            database.attendance.forEach(student => {
+                body.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="p-3 font-medium text-gray-700">${student.name}</td>
+                        <td class="p-3 text-center">
+                            <button ${isEditor ? `onclick="toggleAttendance(${student.id})"` : 'disabled'} class="px-3 py-1 rounded text-xs font-semibold tracking-wider transition ${student.present ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                ${student.present ? 'PRESENT' : 'ABSENT'}
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        // NOTIFICATIONS MANAGEMENT UTILITIES
+        function addNotification() {
+            const notice = prompt("Type notice payload text:");
+            if(notice && notice.trim() !== "") {
+                database.notifications.unshift({ id: Date.now(), msg: notice, date: new Date().toLocaleDateString() });
+                syncRegistry();
+            }
+        }
+
+        function removeNotification(id) {
+            database.notifications = database.notifications.filter(x => x.id !== id);
+            syncRegistry();
+        }
+
+        function renderNotifications() {
+            const container = document.getElementById('notificationContainer');
+            container.innerHTML = database.notifications.length === 0 ? `<p class="text-xs text-gray-400 italic">No system notifications pushed.</p>` : '';
+            database.notifications.forEach(n => {
+                container.innerHTML += `
+                    <div class="bg-blue-50/50 border border-blue-100 rounded-lg p-3 text-sm flex justify-between items-start">
+                        <div>
+                            <span class="text-[10px] font-bold text-blue-500 bg-white px-1.5 py-0.5 rounded border mr-2 shadow-sm">${n.date}</span>
+                            <span class="text-gray-700 font-medium">${n.msg}</span>
+                        </div>
+                        ${isEditor ? `<button onclick="removeNotification(${n.id})" class="text-red-500 hover:text-red-700 font-bold text-xs pl-2">×</button>` : ''}
+                    </div>`;
+            });
+        }
+
+        // PROFILE SCORE INTERACTION LOG VIEW
+        function renderProfile() {
+            document.getElementById('profileLessonsCount').innerText = database.completedLessons.length;
+            document.getElementById('profileAssessmentsCount').innerText = database.grades.length;
+            const log = document.getElementById('gradeLog');
+            if(database.grades.length === 0) {
+                log.innerHTML = `<p class="text-xs text-gray-400 italic">No evaluations compiled yet.</p>`;
+            } else {
+                log.innerHTML = '';
+                database.grades.forEach(g => {
+                    log.innerHTML += `
+                        <div class="bg-slate-50 border border-slate-100 p-2.5 rounded-lg flex justify-between items-center text-xs">
+                            <span class="text-gray-600 font-medium truncate max-w-[70%]">${g.title}</span>
+                            <span class="font-bold text-indigo-600 bg-white border px-2 py-0.5 rounded shadow-sm">${g.score}</span>
+                        </div>`;
+                });
+            }
+        }
+
+        // SYSTEM INITIALIZATION INVOCATION
+        renderAll();
+    </script>
+</body>
+</html>
